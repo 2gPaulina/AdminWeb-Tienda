@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Administrativo | Inventario</title>
+    <!-- Bootstrap para un diseño rápido y profesional -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+    <!-- Barra de navegación -->
+    <nav class="navbar navbar-dark bg-dark mb-4">
+        <div class="container">
+            <span class="navbar-brand mb-0 h1">⚙️ Admin Dashboard - Gestión de Tienda</span>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="row mb-3">
+            <div class="col">
+                <h3>Catálogo de Productos</h3>
+                <p class="text-muted">Vista administrativa del inventario actual.</p>
+            </div>
+            <div class="col text-end">
+                <button class="btn btn-primary" onclick="cargarProductos()">🔄 Refrescar Datos</button>
+            </div>
+        </div>
+
+        <!-- Tabla de datos -->
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Código</th>
+                            <th>Nombre</th>
+                            <th>Categoría</th>
+                            <th>Stock</th>
+                            <th>Precio Venta</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-productos">
+                        <!-- Los datos se llenarán aquí con JavaScript -->
+                        <tr>
+                            <td colspan="5" class="text-center">Cargando productos...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lógica de conexión a tu API (FastAPI) -->
+    <script>
+        // ATENCIÓN: Cambia esta URL por la dirección donde esté corriendo tu FastAPI
+        // Si tu backend también está en Render, pon esa URL. Si está local, usa tu IP o localhost.
+        const API_URL = "http://localhost:8000/productos"; 
+
+        async function cargarProductos() {
+            const tbody = document.getElementById("tabla-productos");
+            
+            try {
+                const response = await fetch(API_URL);
+                if (!response.ok) throw new Error("Error en la API");
+                
+                const productos = await response.json();
+                tbody.innerHTML = ""; // Limpiar tabla
+                
+                productos.forEach(prod => {
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `
+                        <td><strong>${prod.codigo_barras || 'N/A'}</strong></td>
+                        <td>${prod.nombre}</td>
+                        <td><span class="badge bg-secondary">${prod.categoria || 'Sin categoría'}</span></td>
+                        <td>${prod.stock}</td>
+                        <td class="text-success fw-bold">$${prod.precio_venta}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+            } catch (error) {
+                console.error("Error:", error);
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center text-danger">Error al conectar con la base de datos. Verifica que la API esté encendida.</td></tr>`;
+            }
+        }
+
+        // Cargar los productos al abrir la página
+        window.onload = cargarProductos;
+    </script>
+</body>
+</html>
