@@ -3,71 +3,137 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel Administrativo | Inventario</title>
+    <title>Panel Administrativo | Inventario y Caja</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
 
-    <nav class="navbar navbar-dark bg-dark mb-4">
+    <!-- BARRA DE NAVEGACIÓN -->
+    <nav class="navbar navbar-dark bg-dark mb-4 shadow-sm">
         <div class="container">
             <span class="navbar-brand mb-0 h1">⚙️ Admin Dashboard - Gestión de Tienda</span>
         </div>
     </nav>
 
     <div class="container">
-        <div class="row mb-3">
-            <div class="col">
-                <h3>Catálogo de Productos</h3>
-                <p class="text-muted">Vista administrativa del inventario actual en MongoDB Atlas.</p>
-            </div>
-            <div class="col text-end">
-                <button class="btn btn-primary" onclick="cargarProductos()">🔄 Refrescar Datos</button>
-            </div>
-        </div>
+        
+        <!-- PESTAÑAS DE NAVEGACIÓN (TABS) -->
+        <ul class="nav nav-tabs mb-4" id="adminTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active fw-bold" id="productos-tab" data-bs-toggle="tab" data-bs-target="#productos-pane" type="button" role="tab">
+                    📦 Catálogo de Productos
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link fw-bold" id="cortes-tab" data-bs-toggle="tab" data-bs-target="#cortes-pane" type="button" role="tab" onclick="cargarCortesCaja()">
+                    💵 Auditar Cortes de Caja
+                </button>
+            </li>
+        </ul>
 
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <table class="table table-hover">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Código (_id)</th>
-                            <th>Nombre</th>
-                            <th>Categoría</th>
-                            <th>Marca</th>
-                            <th>Inventario</th>
-                            <th>Precio Venta</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tabla-productos">
-                        <tr>
-                            <td colspan="6" class="text-center">Cargando productos desde la nube...</td>
-                        </tr>
-                    </tbody>
-                </table>
+        <!-- CONTENIDO DE LAS PESTAÑAS -->
+        <div class="tab-content" id="adminTabsContent">
+            
+            <!-- PESTAÑA 1: CATÁLOGO DE PRODUCTOS -->
+            <div class="tab-pane fade show active" id="productos-pane" role="tabpanel">
+                <div class="row mb-3 align-items-center">
+                    <div class="col">
+                        <h3>Catálogo de Productos</h3>
+                        <p class="text-muted">Vista administrativa del inventario e inspección de calidad.</p>
+                    </div>
+                    <div class="col text-end">
+                        <button class="btn btn-primary" onclick="cargarProductos()">🔄 Refrescar Productos</button>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Código (_id)</th>
+                                    <th>Nombre</th>
+                                    <th>Categoría</th>
+                                    <th>Marca</th>
+                                    <th>Inventario</th>
+                                    <th>Precio Venta</th>
+                                    <th class="text-center">Calidad (RF-14)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-productos">
+                                <tr>
+                                    <td colspan="7" class="text-center">Cargando productos...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
+
+            <!-- PESTAÑA 2: AUDITORÍA DE CORTES DE CAJA -->
+            <div class="tab-pane fade" id="cortes-pane" role="tabpanel">
+                <div class="row mb-3 align-items-center">
+                    <div class="col">
+                        <h3>Historial de Cortes de Caja (RF-23)</h3>
+                        <p class="text-muted">Arqueos automáticos generados por empleados/cajeros al cerrar jornada.</p>
+                    </div>
+                    <div class="col text-end">
+                        <button class="btn btn-success" onclick="cargarCortesCaja()">🔄 Refrescar Cortes</button>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Fecha y Hora</th>
+                                    <th>Usuario / Empleado</th>
+                                    <th>Rol</th>
+                                    <th>Total Vendido (Calculado)</th>
+                                    <th>Observaciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-cortes">
+                                <tr>
+                                    <td colspan="5" class="text-center">Cargando historial de cortes...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </div>
 
-    <script>
-        // URL oficial de tu API desplegada en Render
-        const API_URL = "https://backend-tienda-fastapi.onrender.com/productos"; 
+    <!-- SCRIPT DE BOOTSTRAP PARA HACER FUNCIONAR LAS PESTAÑAS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
+    <script>
+        const BASE_API = "https://backend-tienda-fastapi.onrender.com"; 
+
+        // 1. CARGAR CATÁLOGO DE PRODUCTOS
         async function cargarProductos() {
             const tbody = document.getElementById("tabla-productos");
             
             try {
-                const response = await fetch(API_URL);
-                if (!response.ok) throw new Error("Error al consultar la API");
+                const response = await fetch(`${BASE_API}/productos`);
+                if (!response.ok) throw new Error("Error al consultar productos");
                 
                 const productos = await response.json();
-                tbody.innerHTML = ""; // Limpiar tabla
+                tbody.innerHTML = ""; 
                 
                 if (productos.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="6" class="text-center text-warning">No hay productos registrados en la base de datos.</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="7" class="text-center text-warning">No hay productos registrados.</td></tr>`;
                     return;
                 }
 
                 productos.forEach(prod => {
+                    const badgeCalidad = prod.prueba_calidad_aprobada !== false 
+                        ? `<span class="badge bg-success">Aprobada</span>`
+                        : `<span class="badge bg-danger">Rechazada</span>`;
+
                     const tr = document.createElement("tr");
                     tr.innerHTML = `
                         <td><strong>${prod._id || 'N/A'}</strong></td>
@@ -76,16 +142,53 @@
                         <td><span class="badge bg-info text-dark">${prod.marca_nombre || 'Sin marca'}</span></td>
                         <td>${prod.inventario} unidades</td>
                         <td class="text-success fw-bold">$${prod.precio_venta}</td>
+                        <td class="text-center">${badgeCalidad}</td>
                     `;
                     tbody.appendChild(tr);
                 });
 
             } catch (error) {
                 console.error("Error:", error);
-                tbody.innerHTML = `<tr><td colspan="6" class="text-center text-danger">Error al conectar con la base de datos. Verifica la API en Render.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center text-danger">Error al conectar con la base de datos.</td></tr>`;
             }
         }
 
+        // 2. CARGAR CORTES DE CAJA (RF-23)
+        async function cargarCortesCaja() {
+            const tbody = document.getElementById("tabla-cortes");
+            tbody.innerHTML = `<tr><td colspan="5" class="text-center">Consultando cortes de caja...</td></tr>`;
+
+            try {
+                const response = await fetch(`${BASE_API}/caja/cortes`);
+                if (!response.ok) throw new Error("Error al consultar cortes de caja");
+                
+                const cortes = await response.json();
+                tbody.innerHTML = "";
+                
+                if (cortes.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="5" class="text-center text-warning">No hay registros de cortes de caja guardados.</td></tr>`;
+                    return;
+                }
+
+                cortes.forEach(corte => {
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `
+                        <td><small class="text-muted">${corte.fecha_corte || 'N/A'}</small></td>
+                        <td><strong>${corte.usuario_nombre || corte.usuario_correo || 'Desconocido'}</strong></td>
+                        <td><span class="badge bg-dark">${corte.usuario_rol || 'Cajero'}</span></td>
+                        <td class="text-success fw-bold">$${(corte.total_calculado || corte.monto_efectivo_declarado || 0).toFixed(2)}</td>
+                        <td>${corte.observaciones || '<i class="text-muted">Sin observaciones</i>'}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+            } catch (error) {
+                console.error("Error al cargar cortes:", error);
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center text-danger">Error al obtener el historial de cortes. Revisa los permisos o conexión del backend.</td></tr>`;
+            }
+        }
+
+        // Carga inicial al abrir el navegador
         window.onload = cargarProductos;
     </script>
 </body>
