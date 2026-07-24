@@ -3,66 +3,362 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel Administrativo | Inventario y Caja</title>
+    <title>AdminConsole | Enterprise Edition</title>
+    <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons & Google Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-body: #f4f6fa;
+            --sidebar-bg: #ffffff;
+            --primary-blue: #2563eb;
+            --primary-hover: #1d4ed8;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --card-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* --- SIDEBAR LAYOUT --- */
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+        }
+
+        .sidebar-brand {
+            padding: 24px;
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--primary-blue);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-brand span {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: block;
+            font-weight: 500;
+        }
+
+        .nav-sidebar {
+            padding: 10px 16px;
+            flex-grow: 1;
+        }
+
+        .nav-sidebar .nav-link {
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s ease;
+            border: none;
+            width: 100%;
+            text-align: left;
+        }
+
+        .nav-sidebar .nav-link:hover {
+            background-color: #f1f5f9;
+            color: var(--text-main);
+        }
+
+        .nav-sidebar .nav-link.active {
+            background-color: #eff6ff;
+            color: var(--primary-blue);
+        }
+
+        .user-profile {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--primary-blue);
+        }
+
+        /* --- MAIN CONTENT LAYOUT --- */
+        .main-wrapper {
+            margin-left: 260px;
+            padding: 24px 36px;
+        }
+
+        /* TOP NAVBAR */
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+
+        .search-bar {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 8px 16px;
+            width: 320px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-muted);
+        }
+
+        .search-bar input {
+            border: none;
+            outline: none;
+            width: 100%;
+            font-size: 0.875rem;
+        }
+
+        /* METRIC CARDS (KPIs) */
+        .kpi-card {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.2s ease;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .kpi-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .kpi-value {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin: 8px 0 4px 0;
+        }
+
+        .kpi-badge {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 20px;
+        }
+
+        /* MODERN TABLES */
+        .table-container {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+        }
+
+        .table-header-custom {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+
+        .table thead th {
+            background-color: #f8fafc;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            padding: 14px 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .table tbody td {
+            padding: 16px 24px;
+            font-size: 0.875rem;
+            color: var(--text-main);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* BADGES */
+        .badge-soft-success { background-color: #dcfce7; color: #15803d; }
+        .badge-soft-warning { background-color: #fef9c3; color: #a16207; }
+        .badge-soft-danger  { background-color: #fee2e2; color: #b91c1c; }
+        .badge-soft-info    { background-color: #e0f2fe; color: #0369a1; }
+        .badge-soft-dark    { background-color: #f1f5f9; color: #334155; }
+
+        .btn-custom-primary {
+            background-color: var(--primary-blue);
+            color: white;
+            font-weight: 600;
+            border-radius: 10px;
+            padding: 8px 16px;
+            border: none;
+        }
+
+        .btn-custom-primary:hover {
+            background-color: var(--primary-hover);
+            color: white;
+        }
+    </style>
 </head>
-<body class="bg-light">
+<body>
 
-    <!-- BARRA DE NAVEGACIÓN -->
-    <nav class="navbar navbar-dark bg-dark mb-4 shadow-sm">
-        <div class="container">
-            <span class="navbar-brand mb-0 h1">⚙️ Admin Dashboard - Gestión de Tienda</span>
+    <!-- SIDEBAR NAVEGACIÓN LATERAL -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fa-solid fa-cube fa-lg"></i>
+            <div>
+                AdminConsole
+                <span>Enterprise Edition</span>
+            </div>
         </div>
-    </nav>
 
-    <div class="container">
-        
-        <!-- PESTAÑAS DE NAVEGACIÓN (TABS) -->
-        <ul class="nav nav-tabs mb-4" id="adminTabs" role="tablist">
-            <li class="nav-item" role="presentation">
-                <button class="nav-link active fw-bold" id="productos-tab" data-bs-toggle="tab" data-bs-target="#productos-pane" type="button" role="tab">
-                    📦 Catálogo de Productos
-                </button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link fw-bold" id="cortes-tab" data-bs-toggle="tab" data-bs-target="#cortes-pane" type="button" role="tab" onclick="cargarCortesCaja()">
-                    💵 Auditar Cortes de Caja
-                </button>
-            </li>
-        </ul>
+        <nav class="nav-sidebar nav flex-column" id="adminTabs" role="tablist">
+            <button class="nav-link active" id="productos-tab" data-bs-toggle="tab" data-bs-target="#productos-pane" type="button" role="tab">
+                <i class="fa-solid fa-box"></i> Catálogo Productos
+            </button>
+            <button class="nav-link" id="cortes-tab" data-bs-toggle="tab" data-bs-target="#cortes-pane" type="button" role="tab" onclick="cargarCortesCaja()">
+                <i class="fa-solid fa-receipt"></i> Auditoría Cortes Caja
+            </button>
+        </nav>
 
-        <!-- CONTENIDO DE LAS PESTAÑAS -->
+        <div class="user-profile">
+            <div class="avatar">CM</div>
+            <div>
+                <h6 class="mb-0 fw-bold" style="font-size: 0.875rem;">Carlos Mendoza</h6>
+                <small class="text-muted" style="font-size: 0.75rem;">Administrador</small>
+            </div>
+        </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="main-wrapper">
+
+        <!-- TOP BAR -->
+        <header class="top-header">
+            <div class="search-bar">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="globalSearch" placeholder="Buscar registros..." onkeyup="filtrarTablaActiva()">
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge badge-soft-info p-2"><i class="fa-solid fa-shield-halved me-1"></i> Sesión Segura</span>
+            </div>
+        </header>
+
+        <!-- VISTAS / PESTAÑAS -->
         <div class="tab-content" id="adminTabsContent">
-            
+
             <!-- PESTAÑA 1: CATÁLOGO DE PRODUCTOS -->
             <div class="tab-pane fade show active" id="productos-pane" role="tabpanel">
-                <div class="row mb-3 align-items-center">
-                    <div class="col">
-                        <h3>Catálogo de Productos</h3>
-                        <p class="text-muted">Vista administrativa del inventario e inspección de calidad.</p>
+                
+                <!-- HEADER SECCIÓN -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h3 class="fw-bold mb-1">Catálogo de Productos</h3>
+                        <p class="text-muted mb-0">Gestión de inventario y control de calidad en tiempo real.</p>
                     </div>
-                    <div class="col text-end">
-                        <button class="btn btn-primary" onclick="cargarProductos()">🔄 Refrescar Productos</button>
+                    <button class="btn btn-custom-primary" onclick="cargarProductos()">
+                        <i class="fa-solid fa-rotate-right me-2"></i>Refrescar Datos
+                    </button>
+                </div>
+
+                <!-- CARDS RESUMEN / KPIS -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        <div class="kpi-card">
+                            <span class="kpi-title">Total SKUs</span>
+                            <div class="kpi-value" id="kpi-total-prod">0</div>
+                            <span class="kpi-badge badge-soft-info">Registrados</span>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="kpi-card">
+                            <span class="kpi-title">Stock Total</span>
+                            <div class="kpi-value" id="kpi-stock-total">0</div>
+                            <span class="kpi-badge badge-soft-success">En Existencia</span>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="kpi-card">
+                            <span class="kpi-title">Bajo Inventario</span>
+                            <div class="kpi-value text-danger" id="kpi-bajo-stock">0</div>
+                            <span class="kpi-badge badge-soft-danger">Menos de 5 unidades</span>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="kpi-card">
+                            <span class="kpi-title">Aprobación Calidad</span>
+                            <div class="kpi-value text-success" id="kpi-calidad">100%</div>
+                            <span class="kpi-badge badge-soft-success">Verificados</span>
+                        </div>
                     </div>
                 </div>
 
-                <div class="card shadow-sm">
-                    <div class="card-body">
-                        <table class="table table-hover align-middle">
-                            <thead class="table-light">
+                <!-- TABLA PRODUCTOS -->
+                <div class="table-container">
+                    <div class="table-header-custom">
+                        <h6 class="fw-bold mb-0">Listado de Inventario</h6>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle" id="tabla-prod-ref">
+                            <thead>
                                 <tr>
-                                    <th>Código (_id)</th>
-                                    <th>Nombre</th>
+                                    <th>SKU / ID</th>
+                                    <th>Producto</th>
                                     <th>Categoría</th>
                                     <th>Marca</th>
-                                    <th>Inventario</th>
+                                    <th>Nivel Stock</th>
                                     <th>Precio Venta</th>
-                                    <th class="text-center">Calidad (RF-14)</th>
+                                    <th class="text-center">Calidad</th>
                                 </tr>
                             </thead>
                             <tbody id="tabla-productos">
                                 <tr>
-                                    <td colspan="7" class="text-center">Cargando productos...</td>
+                                    <td colspan="7" class="text-center py-4 text-muted">Cargando inventario...</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -72,48 +368,81 @@
 
             <!-- PESTAÑA 2: AUDITORÍA DE CORTES DE CAJA -->
             <div class="tab-pane fade" id="cortes-pane" role="tabpanel">
-                <div class="row mb-3 align-items-center">
-                    <div class="col">
-                        <h3>Historial de Cortes de Caja (RF-23)</h3>
-                        <p class="text-muted">Arqueos automáticos generados por empleados/cajeros al cerrar jornada.</p>
+
+                <!-- HEADER SECCIÓN -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h3 class="fw-bold mb-1">Auditoría de Cortes de Caja</h3>
+                        <p class="text-muted mb-0">Arqueos automáticos generados al cierre de turno.</p>
                     </div>
-                    <div class="col text-end">
-                        <button class="btn btn-success" onclick="cargarCortesCaja()">🔄 Refrescar Cortes</button>
+                    <button class="btn btn-custom-primary" onclick="cargarCortesCaja()">
+                        <i class="fa-solid fa-rotate-right me-2"></i>Refrescar Cortes
+                    </button>
+                </div>
+
+                <!-- CARDS RESUMEN CORTES -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="kpi-card">
+                            <span class="kpi-title">Total Arqueos</span>
+                            <div class="kpi-value" id="kpi-total-cortes">0</div>
+                            <span class="kpi-badge badge-soft-dark">Cierres guardados</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="kpi-card">
+                            <span class="kpi-title">Efectivo Total Acumulado</span>
+                            <div class="kpi-value text-success" id="kpi-monto-cajas">$0.00</div>
+                            <span class="kpi-badge badge-soft-success">Suma global cortes</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="kpi-card">
+                            <span class="kpi-title">Promedio por Corte</span>
+                            <div class="kpi-value" id="kpi-promedio-corte">$0.00</div>
+                            <span class="kpi-badge badge-soft-info">Rendimiento turno</span>
+                        </div>
                     </div>
                 </div>
 
-                <div class="card shadow-sm">
-                    <div class="card-body">
-                        <table class="table table-hover align-middle">
-                            <thead class="table-light">
+                <!-- TABLA CORTES -->
+                <div class="table-container">
+                    <div class="table-header-custom">
+                        <h6 class="fw-bold mb-0">Historial de Arqueos Registrados</h6>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle" id="tabla-cortes-ref">
+                            <thead>
                                 <tr>
                                     <th>Fecha y Hora</th>
                                     <th>Usuario / Empleado</th>
                                     <th>Rol</th>
-                                    <th>Total Vendido (Calculado)</th>
+                                    <th>Monto Recaudado</th>
                                     <th>Observaciones</th>
                                 </tr>
                             </thead>
                             <tbody id="tabla-cortes">
                                 <tr>
-                                    <td colspan="5" class="text-center">Cargando historial de cortes...</td>
+                                    <td colspan="5" class="text-center py-4 text-muted">Consultando cortes de caja...</td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
                 </div>
+
             </div>
 
         </div>
-    </div>
 
-    <!-- SCRIPT DE BOOTSTRAP PARA HACER FUNCIONAR LAS PESTAÑAS -->
+    </main>
+
+    <!-- BOOTSTRAP JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
         const BASE_API = "https://backend-tienda-fastapi.onrender.com"; 
 
-        // 1. CARGAR CATÁLOGO DE PRODUCTOS
+        // 1. CARGAR CATÁLOGO DE PRODUCTOS + KPIS
         async function cargarProductos() {
             const tbody = document.getElementById("tabla-productos");
             
@@ -125,23 +454,35 @@
                 tbody.innerHTML = ""; 
                 
                 if (productos.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="7" class="text-center text-warning">No hay productos registrados.</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-warning">No hay productos registrados en la base de datos.</td></tr>`;
+                    actualizarKPIsProductos([]);
                     return;
                 }
 
+                // Calcular KPIs de productos
+                actualizarKPIsProductos(productos);
+
                 productos.forEach(prod => {
                     const badgeCalidad = prod.prueba_calidad_aprobada !== false 
-                        ? `<span class="badge bg-success">Aprobada</span>`
-                        : `<span class="badge bg-danger">Rechazada</span>`;
+                        ? `<span class="badge badge-soft-success">Aprobada</span>`
+                        : `<span class="badge badge-soft-danger">Rechazada</span>`;
+
+                    // Badge dinámico para nivel de stock
+                    let badgeStock = `<span class="badge badge-soft-success">${prod.inventario} unidades</span>`;
+                    if(prod.inventario < 5) {
+                        badgeStock = `<span class="badge badge-soft-danger">Critical: ${prod.inventario} un.</span>`;
+                    } else if(prod.inventario < 15) {
+                        badgeStock = `<span class="badge badge-soft-warning">Bajo: ${prod.inventario} un.</span>`;
+                    }
 
                     const tr = document.createElement("tr");
                     tr.innerHTML = `
-                        <td><strong>${prod._id || 'N/A'}</strong></td>
-                        <td>${prod.nombre}</td>
-                        <td><span class="badge bg-secondary">${prod.categoria_nombre || 'Sin categoría'}</span></td>
-                        <td><span class="badge bg-info text-dark">${prod.marca_nombre || 'Sin marca'}</span></td>
-                        <td>${prod.inventario} unidades</td>
-                        <td class="text-success fw-bold">$${prod.precio_venta}</td>
+                        <td><code class="fw-bold text-dark">${prod._id || 'N/A'}</code></td>
+                        <td class="fw-bold">${prod.nombre}</td>
+                        <td><span class="badge badge-soft-dark">${prod.categoria_nombre || 'Sin categoría'}</span></td>
+                        <td><span class="badge badge-soft-info">${prod.marca_nombre || 'Sin marca'}</span></td>
+                        <td>${badgeStock}</td>
+                        <td class="text-success fw-bold">$${parseFloat(prod.precio_venta || 0).toFixed(2)}</td>
                         <td class="text-center">${badgeCalidad}</td>
                     `;
                     tbody.appendChild(tr);
@@ -149,14 +490,14 @@
 
             } catch (error) {
                 console.error("Error:", error);
-                tbody.innerHTML = `<tr><td colspan="7" class="text-center text-danger">Error al conectar con la base de datos.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger">Error al conectar con el backend.</td></tr>`;
             }
         }
 
-        // 2. CARGAR CORTES DE CAJA (RF-23)
+        // 2. CARGAR CORTES DE CAJA + KPIS
         async function cargarCortesCaja() {
             const tbody = document.getElementById("tabla-cortes");
-            tbody.innerHTML = `<tr><td colspan="5" class="text-center">Consultando cortes de caja...</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-muted">Consultando historial de cortes...</td></tr>`;
 
             try {
                 const response = await fetch(`${BASE_API}/caja/cortes`);
@@ -166,29 +507,73 @@
                 tbody.innerHTML = "";
                 
                 if (cortes.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="5" class="text-center text-warning">No hay registros de cortes de caja guardados.</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-warning">No hay registros de cortes de caja guardados.</td></tr>`;
+                    actualizarKPIsCortes([]);
                     return;
                 }
 
+                // Calcular KPIs de cortes
+                actualizarKPIsCortes(cortes);
+
                 cortes.forEach(corte => {
+                    const monto = parseFloat(corte.total_calculado || corte.monto_efectivo_declarado || 0);
+
                     const tr = document.createElement("tr");
                     tr.innerHTML = `
-                        <td><small class="text-muted">${corte.fecha_corte || 'N/A'}</small></td>
+                        <td><span class="text-muted fw-bold" style="font-size: 0.8rem;">${corte.fecha_corte || 'N/A'}</span></td>
                         <td><strong>${corte.usuario_nombre || corte.usuario_correo || 'Desconocido'}</strong></td>
-                        <td><span class="badge bg-dark">${corte.usuario_rol || 'Cajero'}</span></td>
-                        <td class="text-success fw-bold">$${(corte.total_calculado || corte.monto_efectivo_declarado || 0).toFixed(2)}</td>
-                        <td>${corte.observaciones || '<i class="text-muted">Sin observaciones</i>'}</td>
+                        <td><span class="badge badge-soft-dark">${corte.usuario_rol || 'Cajero'}</span></td>
+                        <td class="text-success fw-bold">$${monto.toFixed(2)}</td>
+                        <td><small class="text-muted">${corte.observaciones || 'Sin observaciones'}</small></td>
                     `;
                     tbody.appendChild(tr);
                 });
 
             } catch (error) {
                 console.error("Error al cargar cortes:", error);
-                tbody.innerHTML = `<tr><td colspan="5" class="text-center text-danger">Error al obtener el historial de cortes. Revisa los permisos o conexión del backend.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-danger">Error al consultar datos de caja.</td></tr>`;
             }
         }
 
-        // Carga inicial al abrir el navegador
+        // METRICAS DINÁMICAS PRODUCTOS
+        function actualizarKPIsProductos(productos) {
+            document.getElementById("kpi-total-prod").innerText = productos.length;
+            
+            const stockTotal = productos.reduce((sum, p) => sum + (p.inventario || 0), 0);
+            document.getElementById("kpi-stock-total").innerText = stockTotal.toLocaleString();
+
+            const bajosEnStock = productos.filter(p => (p.inventario || 0) < 5).length;
+            document.getElementById("kpi-bajo-stock").innerText = bajosEnStock;
+
+            const aprobados = productos.filter(p => p.prueba_calidad_aprobada !== false).length;
+            const porcentaje = productos.length > 0 ? Math.round((aprobados / productos.length) * 100) : 100;
+            document.getElementById("kpi-calidad").innerText = `${porcentaje}%`;
+        }
+
+        // METRICAS DINÁMICAS CORTES
+        function actualizarKPIsCortes(cortes) {
+            document.getElementById("kpi-total-cortes").innerText = cortes.length;
+
+            const totalMonto = cortes.reduce((sum, c) => sum + parseFloat(c.total_calculado || c.monto_efectivo_declarado || 0), 0);
+            document.getElementById("kpi-monto-cajas").innerText = `$${totalMonto.toFixed(2)}`;
+
+            const promedio = cortes.length > 0 ? (totalMonto / cortes.length) : 0;
+            document.getElementById("kpi-promedio-corte").innerText = `$${promedio.toFixed(2)}`;
+        }
+
+        // FILTRO BÚSQUEDA RÁPIDA GLOBAL
+        function filtrarTablaActiva() {
+            const input = document.getElementById("globalSearch").value.toLowerCase();
+            const tabActiva = document.querySelector(".tab-pane.active");
+            const filas = tabActiva.querySelectorAll("tbody tr");
+
+            filas.forEach(fila => {
+                const texto = fila.innerText.toLowerCase();
+                fila.style.display = texto.includes(input) ? "" : "none";
+            });
+        }
+
+        // Carga inicial
         window.onload = cargarProductos;
     </script>
 </body>
