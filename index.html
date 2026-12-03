@@ -22,6 +22,7 @@
 .filters{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.filters label{font-size:.7rem;color:var(--muted);font-weight:700;display:block;margin-bottom:4px}.filters input,.filters select{font-size:.8rem;min-width:140px}
 .btn-primary-custom{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:9px 15px;font-weight:700;font-size:.82rem}.btn-primary-custom:hover{background:var(--blue2);color:#fff}.btn-primary-custom:disabled{opacity:.6}
 .soft{display:inline-block;padding:5px 9px;border-radius:20px;font-size:.72rem;font-weight:700}.success{background:#dcfce7;color:#15803d}.warning{background:#fef9c3;color:#a16207}.danger{background:#fee2e2;color:#b91c1c}.info{background:#e0f2fe;color:#0369a1}.dark{background:#f1f5f9;color:#334155}
+.crit{background:#7f1d1d;color:#fff}
 .section-sub{color:var(--muted);font-size:.85rem}.section-title{font-weight:800;font-size:1.35rem}.empty{padding:28px!important;text-align:center;color:var(--muted)}
 @media(max-width:900px){.sidebar{width:75px}.brand{padding:20px 24px}.brand div,.nav-sidebar .nav-link span{display:none}.nav-sidebar{padding:10px}.nav-sidebar .nav-link{justify-content:center;padding:14px 8px}.main{margin-left:75px;padding:22px 18px}}
 @media(max-width:600px){.topbar{align-items:stretch;flex-direction:column}.main{padding:16px 12px}.filters{align-items:stretch}.filters>div{flex:1}.filters input,.filters select{width:100%;min-width:0}}
@@ -34,6 +35,7 @@
     <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#productos-pane" type="button"><i class="fa-solid fa-box"></i><span>Catálogo de productos</span></button>
     <button class="nav-link" data-bs-toggle="tab" data-bs-target="#cortes-pane" type="button" onclick="cargarCortesCaja()"><i class="fa-solid fa-receipt"></i><span>Auditoría de caja</span></button>
     <button class="nav-link" data-bs-toggle="tab" data-bs-target="#agente-pane" type="button"><i class="fa-solid fa-robot"></i><span>Agente IA</span></button>
+    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#seguridad-pane" type="button" onclick="abrirSeguridad()"><i class="fa-solid fa-shield-halved"></i><span>Seguridad</span></button>
   </nav>
 </aside>
 
@@ -122,9 +124,52 @@
     <div class="table-responsive"><table class="table"><thead><tr><th>Fecha de ejecución</th><th>Hallazgos totales</th><th>Inventario</th><th>Caja</th><th>Acción</th></tr></thead><tbody id="tabla-historial-agente"><tr><td colspan="5" class="empty">Cargando historial...</td></tr></tbody></table></div>
   </div>
 </section>
+
+<section class="tab-pane fade" id="seguridad-pane">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div><h3 class="section-title mb-1">Seguridad de accesos</h3><p class="section-sub mb-0">Alertas analizadas por la IA. Tú decides si bloquear o desbloquear.</p></div>
+    <div class="d-flex gap-2">
+      <button class="btn-primary-custom" onclick="abrirSeguridad()"><i class="fa-solid fa-rotate me-2"></i>Actualizar</button>
+      <button class="btn btn-sm btn-outline-secondary" onclick="cerrarSesionSeguridad()">Cerrar sesión</button>
+    </div>
+  </div>
+  <div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="kpi"><div class="kpi-title">Alertas pendientes</div><div class="kpi-value" id="kpi-seg-pend">0</div><span class="soft warning">Por revisar</span></div></div>
+    <div class="col-md-4"><div class="kpi"><div class="kpi-title">Riesgo alto o crítico</div><div class="kpi-value text-danger" id="kpi-seg-alto">0</div><span class="soft danger">Prioritarias</span></div></div>
+    <div class="col-md-4"><div class="kpi"><div class="kpi-title">Usuarios bloqueados</div><div class="kpi-value" id="kpi-seg-bloq">0</div><span class="soft dark">Sin acceso</span></div></div>
+  </div>
+  <div class="panel mb-4">
+    <div class="panel-head"><div><h6 class="fw-bold mb-1">Alertas e historial</h6><small class="text-muted" id="seg-alertas-count">0 alertas</small></div></div>
+    <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Fecha</th><th>Riesgo</th><th>Evento</th><th>Análisis de la IA</th><th>Estado</th><th>Acción</th></tr></thead>
+    <tbody id="tabla-alertas"><tr><td colspan="6" class="empty">Inicia sesión para ver las alertas.</td></tr></tbody></table></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h6 class="fw-bold mb-0">Usuarios</h6></div>
+    <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Acción</th></tr></thead>
+    <tbody id="tabla-usuarios-seg"><tr><td colspan="5" class="empty">Inicia sesión para ver los usuarios.</td></tr></tbody></table></div>
+  </div>
+</section>
 </div>
 </main>
 
+<div class="modal fade" id="loginModal" tabindex="-1" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><h6 class="modal-title fw-bold">Acceso del Encargado</h6></div>
+    <div class="modal-body">
+      <p class="section-sub">Inicia sesión con tu cuenta de Encargado para ver la sección de seguridad.</p>
+      <input id="loginCorreo" type="email" class="form-control mb-2" placeholder="Correo" autocomplete="username">
+      <input id="loginPass" type="password" class="form-control mb-2" placeholder="Contraseña" autocomplete="current-password" onkeydown="if(event.key==='Enter')iniciarSesionSeguridad()">
+      <div id="loginMsg" class="text-danger small"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+      <button id="btnLogin" class="btn-primary-custom" onclick="iniciarSesionSeguridad()">Entrar</button>
+    </div>
+  </div></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 const BASE_API="https://backend-tienda-fastapi-agente.onrender.com";
@@ -266,6 +311,140 @@ function filtrarTablaActiva(){
 }
 document.querySelectorAll('[data-bs-toggle="tab"]').forEach(b=>b.addEventListener("shown.bs.tab",()=>{$("globalSearch").value="";filtrarTablaActiva();if(b.dataset.bsTarget==="#agente-pane")cargarHistorialAgente()}));
 window.addEventListener("DOMContentLoaded",cargarProductos);
+
+// =====================================================================
+// SEGURIDAD (login con Firebase + alertas + bloqueo de usuarios)
+// =====================================================================
+// IMPORTANTE: reemplaza los valores "PEGA_AQUI" por los de tu proyecto:
+// Firebase Console > Configuración del proyecto > General > Tus apps > Web.
+const FIREBASE_CONFIG = {
+  apiKey: "PEGA_AQUI",
+  authDomain: "PEGA_AQUI",
+  projectId: "puntoventagcp-79db1",
+  appId: "PEGA_AQUI"
+};
+firebase.initializeApp(FIREBASE_CONFIG);
+
+let jwtSeg = sessionStorage.getItem("jwt_seg") || null;
+let alertasCache = [], usuariosSegCache = [];
+const escA = v => esc(v).replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+const modalLogin = () => bootstrap.Modal.getOrCreateInstance($("loginModal"));
+
+// Avisa al servidor cuando Firebase rechaza un intento de acceso
+async function reportarIntentoFallido(correo, codigo){
+  try{
+    await fetch(`${BASE_API}/auth/intento-fallido`, {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({correo, motivo: codigo === "auth/user-disabled" ? "user-disabled" : "credenciales_incorrectas"})
+    });
+  }catch(_){}
+}
+
+async function iniciarSesionSeguridad(){
+  const correo = $("loginCorreo").value.trim(), pass = $("loginPass").value;
+  const msg = $("loginMsg"); msg.textContent = "";
+  if(!correo || !pass){ msg.textContent = "Escribe correo y contraseña."; return }
+  const btn = $("btnLogin"); btn.disabled = true;
+  try{
+    const cred = await firebase.auth().signInWithEmailAndPassword(correo, pass);
+    const idToken = await cred.user.getIdToken();
+    const r = await fetch(`${BASE_API}/auth/login`, {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({firebase_token: idToken})
+    });
+    const d = await r.json().catch(() => ({}));
+    if(!r.ok) throw Error(d.detail || "No fue posible iniciar sesión.");
+    if(d.usuario?.rol !== "Encargado") throw Error("Solo el Encargado puede ver esta sección.");
+    jwtSeg = d.token_jwt; sessionStorage.setItem("jwt_seg", jwtSeg);
+    $("loginPass").value = "";
+    modalLogin().hide();
+    cargarSeguridad();
+  }catch(e){
+    if(e.code && e.code !== "auth/network-request-failed") reportarIntentoFallido(correo, e.code);
+    firebase.auth().signOut().catch(() => {});
+    msg.textContent = e.code ? "Correo o contraseña incorrectos." : e.message;
+  }finally{ btn.disabled = false }
+}
+
+function cerrarSesionSeguridad(){
+  jwtSeg = null; sessionStorage.removeItem("jwt_seg");
+  firebase.auth().signOut().catch(() => {});
+  alertasCache = []; usuariosSegCache = [];
+  $("tabla-alertas").innerHTML = '<tr><td colspan="6" class="empty">Inicia sesión para ver las alertas.</td></tr>';
+  $("tabla-usuarios-seg").innerHTML = '<tr><td colspan="5" class="empty">Inicia sesión para ver los usuarios.</td></tr>';
+}
+
+async function apiSeg(ruta, opciones = {}){
+  const r = await fetch(`${BASE_API}${ruta}`, {
+    ...opciones, headers: {...(opciones.headers || {}), Authorization: `Bearer ${jwtSeg}`}
+  });
+  if(r.status === 401){ cerrarSesionSeguridad(); modalLogin().show(); throw Error("Sesión expirada, inicia sesión de nuevo.") }
+  const d = await r.json().catch(() => ({}));
+  if(!r.ok) throw Error(d.detail || "Error en la petición");
+  return d;
+}
+
+function abrirSeguridad(){ if(!jwtSeg) modalLogin().show(); else cargarSeguridad() }
+
+async function cargarSeguridad(){
+  if(!jwtSeg){ modalLogin().show(); return }
+  $("tabla-alertas").innerHTML = '<tr><td colspan="6" class="empty">Cargando alertas...</td></tr>';
+  try{
+    [alertasCache, usuariosSegCache] = await Promise.all([apiSeg("/seguridad/alertas"), apiSeg("/seguridad/usuarios")]);
+    renderSeguridad();
+  }catch(e){
+    $("tabla-alertas").innerHTML = `<tr><td colspan="6" class="empty text-danger">${esc(e.message)}</td></tr>`;
+  }
+}
+
+function renderSeguridad(){
+  const colores = {bajo:"success", medio:"warning", alto:"danger", critico:"crit"};
+  const bloqueados = new Set(usuariosSegCache.filter(u => u.bloqueado).map(u => (u.correo || "").toLowerCase()));
+  const existentes = new Set(usuariosSegCache.map(u => (u.correo || "").toLowerCase()));
+
+  $("kpi-seg-pend").textContent = alertasCache.filter(a => a.estado === "pendiente").length;
+  $("kpi-seg-alto").textContent = alertasCache.filter(a => ["alto","critico"].includes(a.nivel_riesgo)).length;
+  $("kpi-seg-bloq").textContent = bloqueados.size;
+  $("seg-alertas-count").textContent = `${alertasCache.length} alertas`;
+
+  $("tabla-alertas").innerHTML = alertasCache.length ? alertasCache.map(a => {
+    const ev = a.evento || {}, correo = (ev.correo || "").toLowerCase();
+    let acc = "";
+    if(existentes.has(correo) && !bloqueados.has(correo))
+      acc += `<button class="btn btn-sm btn-outline-danger me-1" data-seg="bloquear" data-id="${escA(correo)}">Bloquear</button>`;
+    else if(bloqueados.has(correo)) acc += '<span class="soft dark me-1">Bloqueado</span>';
+    if(a.estado === "pendiente")
+      acc += `<button class="btn btn-sm btn-outline-secondary" data-seg="resolver" data-id="${escA(a._id)}">Marcar revisada</button>`;
+    return `<tr>
+      <td class="text-muted fw-bold">${esc(a.fecha)}</td>
+      <td><span class="soft ${colores[a.nivel_riesgo] || "dark"}">${esc(a.nivel_riesgo)}</span></td>
+      <td><b>${esc(ev.tipo)}</b><br><small class="text-muted">${esc(ev.correo)} · ${esc(ev.ip)}</small></td>
+      <td><div class="fw-bold">${esc(a.motivo)}</div><div class="text-muted">${esc(a.recomendacion)}</div></td>
+      <td><span class="soft ${a.estado === "pendiente" ? "warning" : "success"}">${esc(a.estado)}</span></td>
+      <td>${acc}</td></tr>`;
+  }).join("") : '<tr><td colspan="6" class="empty">Sin alertas registradas.</td></tr>';
+
+  $("tabla-usuarios-seg").innerHTML = usuariosSegCache.map(u => `<tr>
+    <td class="fw-bold">${esc(u.nombre)}</td><td>${esc(u.correo)}</td><td><span class="soft dark">${esc(u.rol)}</span></td>
+    <td><span class="soft ${u.bloqueado ? "danger" : "success"}">${u.bloqueado ? "Bloqueado" : "Activo"}</span></td>
+    <td><button class="btn btn-sm btn-outline-${u.bloqueado ? "success" : "danger"}" data-seg="${u.bloqueado ? "desbloquear" : "bloquear"}" data-id="${escA(u.correo)}">${u.bloqueado ? "Desbloquear" : "Bloquear"}</button></td></tr>`
+  ).join("") || '<tr><td colspan="5" class="empty">Sin usuarios.</td></tr>';
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-seg]");
+  if(b) accionSeguridad(b.dataset.seg, b.dataset.id);
+});
+
+async function accionSeguridad(tipo, valor){
+  const pregunta = {bloquear: `¿Bloquear a ${valor}?`, desbloquear: `¿Desbloquear a ${valor}?`, resolver: "¿Marcar esta alerta como revisada?"}[tipo];
+  if(!confirm(pregunta)) return;
+  const ruta = tipo === "resolver"
+    ? `/seguridad/alertas/${encodeURIComponent(valor)}/resolver`
+    : `/seguridad/usuarios/${encodeURIComponent(valor)}/${tipo}`;
+  try{ await apiSeg(ruta, {method: "POST"}); await cargarSeguridad() }
+  catch(e){ alert(e.message) }
+}
 </script>
 </body>
 </html>
