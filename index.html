@@ -330,6 +330,21 @@ let alertasCache = [], usuariosSegCache = [];
 const escA = v => esc(v).replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 const modalLogin = () => bootstrap.Modal.getOrCreateInstance($("loginModal"));
 
+// Solo estos errores cuentan como intento fallido real (no errores de configuración o de red)
+const CODIGOS_CREDENCIALES = ["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found", "auth/user-disabled"];
+const MENSAJES_FIREBASE = {
+  "auth/invalid-credential": "Correo o contraseña incorrectos (o el usuario no existe en Firebase).",
+  "auth/wrong-password": "Contraseña incorrecta.",
+  "auth/user-not-found": "Ese correo no existe en Firebase Authentication.",
+  "auth/user-disabled": "Esta cuenta está bloqueada.",
+  "auth/invalid-email": "El correo no tiene un formato válido.",
+  "auth/too-many-requests": "Firebase bloqueó temporalmente los intentos. Espera unos minutos y vuelve a probar.",
+  "auth/operation-not-allowed": "El acceso con correo y contraseña no está habilitado en Firebase Authentication.",
+  "auth/invalid-api-key": "La apiKey de FIREBASE_CONFIG es incorrecta.",
+  "auth/api-key-not-valid.-please-pass-a-valid-api-key.": "La apiKey de FIREBASE_CONFIG es incorrecta.",
+  "auth/network-request-failed": "Sin conexión con Firebase. Revisa tu internet."
+};
+
 // Avisa al servidor cuando Firebase rechaza un intento de acceso
 async function reportarIntentoFallido(correo, codigo){
   try{
@@ -360,9 +375,10 @@ async function iniciarSesionSeguridad(){
     modalLogin().hide();
     cargarSeguridad();
   }catch(e){
-    if(e.code && e.code !== "auth/network-request-failed") reportarIntentoFallido(correo, e.code);
+    console.error("Error de acceso:", e);
+    if(CODIGOS_CREDENCIALES.includes(e.code)) reportarIntentoFallido(correo, e.code);
     firebase.auth().signOut().catch(() => {});
-    msg.textContent = e.code ? "Correo o contraseña incorrectos." : e.message;
+    msg.textContent = e.code ? (MENSAJES_FIREBASE[e.code] || `Error de Firebase: ${e.code}`) : e.message;
   }finally{ btn.disabled = false }
 }
 
