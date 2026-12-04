@@ -37,6 +37,7 @@
     <button class="nav-link" data-bs-toggle="tab" data-bs-target="#agente-pane" type="button"><i class="fa-solid fa-robot"></i><span>Agente IA</span></button>
     <button class="nav-link" data-bs-toggle="tab" data-bs-target="#seguridad-pane" type="button" onclick="abrirSeguridad()"><i class="fa-solid fa-shield-halved"></i><span>Seguridad</span></button>
     <button class="nav-link" data-bs-toggle="tab" data-bs-target="#ventas-pane" type="button" onclick="abrirVentas()"><i class="fa-solid fa-cash-register"></i><span>Venta y consumo</span></button>
+    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#reportes-pane" type="button" onclick="abrirReportes()"><i class="fa-solid fa-chart-line"></i><span>Reportes</span></button>
   </nav>
 </aside>
 
@@ -185,6 +186,28 @@
     </div>
     <div id="cj-resultado" class="mt-3 section-sub"></div>
   </div>
+</section>
+<section class="tab-pane fade" id="reportes-pane">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+    <div><h3 class="section-title mb-1">Reportes</h3><p class="section-sub mb-0">Datos entregados por el microservicio Node.js/Express (Railway), conectado a MongoDB Atlas.</p></div>
+    <div class="d-flex gap-2"><button class="btn-primary-custom" onclick="abrirReportes()"><i class="fa-solid fa-rotate me-2"></i>Actualizar</button><button class="btn btn-sm btn-outline-secondary" onclick="cerrarSesionSeguridad()">Cerrar sesión</button></div>
+  </div>
+  <div id="rep-estado" class="mb-3"></div>
+  <div id="repMsg" class="alert d-none" role="alert"></div>
+  <div class="row g-3 mb-4">
+    <div class="col-md-3 col-6"><div class="kpi"><div class="kpi-title">Productos activos</div><div class="kpi-value" id="rp-activos">0</div><span class="soft info">Catálogo</span></div></div>
+    <div class="col-md-3 col-6"><div class="kpi"><div class="kpi-title">Con poco stock</div><div class="kpi-value text-danger" id="rp-bajo">0</div><span class="soft danger">Menos de 5</span></div></div>
+    <div class="col-md-3 col-6"><div class="kpi"><div class="kpi-title">Ventas de hoy</div><div class="kpi-value text-success" id="rp-hoy">$0.00</div><span class="soft success" id="rp-hoy-num">0 ventas</span></div></div>
+    <div class="col-md-3 col-6"><div class="kpi"><div class="kpi-title">Unidades vendidas hoy</div><div class="kpi-value" id="rp-uni">0</div><span class="soft dark">Hora de México</span></div></div>
+  </div>
+  <div class="row g-3 mb-4">
+    <div class="col-lg-6"><div class="panel"><div class="panel-head"><h6 class="fw-bold mb-0">Ventas por día (últimos 7)</h6></div>
+      <div class="table-responsive"><table class="table"><thead><tr><th>Fecha</th><th>Ventas</th><th>Unidades</th><th>Total</th></tr></thead><tbody id="tabla-rp-dias"><tr><td colspan="4" class="empty">Inicia sesión para ver los reportes.</td></tr></tbody></table></div></div></div>
+    <div class="col-lg-6"><div class="panel"><div class="panel-head"><h6 class="fw-bold mb-0">Productos más vendidos (30 días)</h6></div>
+      <div class="table-responsive"><table class="table"><thead><tr><th>Producto</th><th>Unidades</th><th>Total</th></tr></thead><tbody id="tabla-rp-top"><tr><td colspan="3" class="empty">Inicia sesión para ver los reportes.</td></tr></tbody></table></div></div></div>
+  </div>
+  <div class="panel"><div class="panel-head"><h6 class="fw-bold mb-0">Consumo propio por origen (30 días)</h6></div>
+    <div class="table-responsive"><table class="table"><thead><tr><th>Origen</th><th>Registros</th><th>Unidades</th><th>Valor</th></tr></thead><tbody id="tabla-rp-consumo"><tr><td colspan="4" class="empty">Inicia sesión para ver los reportes.</td></tr></tbody></table></div></div>
 </section>
 </div>
 </main>
@@ -518,7 +541,7 @@ async function accionSeguridad(tipo, valor){
 // ===== VENTA Y CONSUMO DEL ENCARGADO =====
 let seccionAuth = "seguridad", carrito = [], catalogoVta = [];
 const money = n => `$${(Number(n) || 0).toFixed(2)}`;
-function alAutenticar(){ if(seccionAuth === "ventas") cargarVentas(); else cargarSeguridad() }
+function alAutenticar(){ if(seccionAuth === "ventas") cargarVentas(); else if(seccionAuth === "reportes") cargarReportes(); else cargarSeguridad() }
 function abrirVentas(){ seccionAuth = "ventas"; if(!jwtSeg) modalLogin().show(); else cargarVentas() }
 function mostrarMsgVta(texto, ok){
   const el = $("vtaMsg"); el.className = `alert ${ok ? "alert-success" : "alert-danger"}`; el.textContent = texto;
@@ -590,6 +613,42 @@ async function hacerCorteEncargado(){
     $("cj-resultado").textContent = `Esperado: ${money(d.efectivo_esperado)} · Contado: ${money(d.efectivo_declarado)} · Diferencia de efectivo: ${money(d.diferencia_efectivo)} · Consumo web ${money(d.consumo_web.valor)} vs app ${money(d.consumo_app.valor)} (diferencia ${money(d.diferencia_consumo)})`;
     mostrarMsgVta(d.message, true); await cargarResumenCorte();
   }catch(e){ mostrarMsgVta(e.message, false) }
+}
+
+// ===== REPORTES (microservicio Node.js/Express en Railway) =====
+const REPORTES_API = "https://microservicio-reportes-production.up.railway.app";
+function abrirReportes(){ seccionAuth = "reportes"; if(!jwtSeg) modalLogin().show(); else cargarReportes() }
+function msgRep(texto){
+  const el = $("repMsg"); el.className = texto ? "alert alert-danger" : "alert d-none"; el.textContent = texto || "";
+}
+async function apiRep(ruta){
+  const r = await fetch(`${REPORTES_API}${ruta}`, {headers: {Authorization: `Bearer ${jwtSeg}`}});
+  const d = await r.json().catch(() => ({}));
+  if(r.status === 401) throw Error("El microservicio rechazó el token: la sesión expiró o JWT_SECRET no coincide entre Render y Railway.");
+  if(!r.ok) throw Error(d.detail || "Error en el microservicio");
+  return d;
+}
+async function estadoMicroservicio(){
+  const el = $("rep-estado");
+  try{
+    const r = await fetch(`${REPORTES_API}/`), d = await r.json();
+    el.innerHTML = `<span class="soft ${r.ok ? "success" : "danger"}">${esc(d.servicio)} · ${esc(d.base_de_datos)}</span>`;
+  }catch(e){ el.innerHTML = '<span class="soft danger">Microservicio sin respuesta</span>' }
+}
+async function cargarReportes(){
+  if(!jwtSeg){ modalLogin().show(); return }
+  msgRep(""); estadoMicroservicio();
+  try{
+    const [res, dias, top, con] = await Promise.all([
+      apiRep("/reportes/resumen"), apiRep("/reportes/ventas-por-dia?dias=7"),
+      apiRep("/reportes/top-productos?dias=30&limite=10"), apiRep("/reportes/consumo-propio?dias=30")]);
+    $("rp-activos").textContent = res.productos_activos; $("rp-bajo").textContent = res.productos_stock_bajo;
+    $("rp-hoy").textContent = money(res.ventas_hoy.total); $("rp-hoy-num").textContent = `${res.ventas_hoy.ventas} ventas`;
+    $("rp-uni").textContent = res.ventas_hoy.unidades;
+    $("tabla-rp-dias").innerHTML = dias.resultado.length ? dias.resultado.map(x => `<tr><td class="fw-bold">${esc(x.fecha)}</td><td>${x.ventas}</td><td>${x.unidades}</td><td class="text-success fw-bold">${money(x.total)}</td></tr>`).join("") : '<tr><td colspan="4" class="empty">Sin ventas en este periodo.</td></tr>';
+    $("tabla-rp-top").innerHTML = top.resultado.length ? top.resultado.map(x => `<tr><td class="fw-bold">${esc(x.nombre || x.producto_id)}</td><td>${x.unidades}</td><td class="text-success fw-bold">${money(x.total)}</td></tr>`).join("") : '<tr><td colspan="3" class="empty">Sin ventas en este periodo.</td></tr>';
+    $("tabla-rp-consumo").innerHTML = con.resultado.length ? con.resultado.map(x => `<tr><td><span class="soft dark">${esc(x.origen)}</span></td><td>${x.registros}</td><td>${x.unidades}</td><td class="fw-bold">${money(x.valor)}</td></tr>`).join("") : '<tr><td colspan="4" class="empty">Sin consumo propio en este periodo.</td></tr>';
+  }catch(e){ msgRep(e.message) }
 }
 </script>
 </body>
