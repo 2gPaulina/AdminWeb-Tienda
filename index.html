@@ -312,11 +312,6 @@ function filtrarTablaActiva(){
 document.querySelectorAll('[data-bs-toggle="tab"]').forEach(b=>b.addEventListener("shown.bs.tab",()=>{$("globalSearch").value="";filtrarTablaActiva();if(b.dataset.bsTarget==="#agente-pane")cargarHistorialAgente()}));
 window.addEventListener("DOMContentLoaded",cargarProductos);
 
-// =====================================================================
-// SEGURIDAD (login con Firebase + alertas + bloqueo de usuarios)
-// =====================================================================
-// IMPORTANTE: reemplaza los valores "PEGA_AQUI" por los de tu proyecto:
-// Firebase Console > Configuración del proyecto > General > Tus apps > Web.
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyDMCkZhQbln8ETczYnlJFfLLm7Xitik9yQ",
   authDomain: "puntoventagcp-79db1.firebaseapp.com",
