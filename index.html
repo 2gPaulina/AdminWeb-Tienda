@@ -36,6 +36,7 @@
     <button class="nav-link" data-bs-toggle="tab" data-bs-target="#cortes-pane" type="button" onclick="cargarCortesCaja()"><i class="fa-solid fa-receipt"></i><span>Auditoría de caja</span></button>
     <button class="nav-link" data-bs-toggle="tab" data-bs-target="#agente-pane" type="button"><i class="fa-solid fa-robot"></i><span>Agente IA</span></button>
     <button class="nav-link" data-bs-toggle="tab" data-bs-target="#seguridad-pane" type="button" onclick="abrirSeguridad()"><i class="fa-solid fa-shield-halved"></i><span>Seguridad</span></button>
+    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#ventas-pane" type="button" onclick="abrirVentas()"><i class="fa-solid fa-cash-register"></i><span>Venta y consumo</span></button>
   </nav>
 </aside>
 
@@ -104,6 +105,7 @@
     <div class="col-md-3 col-6"><div class="kpi"><div class="kpi-title">Inventario</div><div class="kpi-value" id="kpi-ag-inv">0</div><span class="soft info">Hallazgos</span></div></div>
     <div class="col-md-3 col-6"><div class="kpi"><div class="kpi-title">Caja</div><div class="kpi-value" id="kpi-ag-caja">0</div><span class="soft warning">Hallazgos</span></div></div>
   </div>
+  <div id="ag-pasos" class="section-sub mb-3"></div>
   <div class="panel mb-4">
     <div class="panel-head"><div><h6 class="fw-bold mb-1">Resultados de inventario</h6><small class="text-muted" id="ag-inv-fecha">Sin ejecutar</small></div><span class="soft info" id="ag-inv-total">0 hallazgos</span></div>
     <div class="table-responsive"><table class="table" id="tabla-agente-inv-ref"><thead><tr><th>Severidad</th><th>Hallazgo</th><th>Recomendación</th></tr></thead><tbody id="tabla-agente-inv"><tr><td colspan="3" class="empty">Ejecuta el agente para analizar inventario.</td></tr></tbody></table></div>
@@ -149,6 +151,41 @@
     <tbody id="tabla-usuarios-seg"><tr><td colspan="5" class="empty">Inicia sesión para ver los usuarios.</td></tr></tbody></table></div>
   </div>
 </section>
+<section class="tab-pane fade" id="ventas-pane">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div><h3 class="section-title mb-1">Venta y consumo del encargado</h3><p class="section-sub mb-0">Vende productos o registra tu consumo propio. El inventario se descuenta al instante.</p></div>
+    <div class="d-flex gap-2"><button class="btn-primary-custom" onclick="abrirVentas()"><i class="fa-solid fa-rotate me-2"></i>Actualizar</button><button class="btn btn-sm btn-outline-secondary" onclick="cerrarSesionSeguridad()">Cerrar sesión</button></div>
+  </div>
+  <div id="vtaMsg" class="alert d-none" role="alert"></div>
+  <div class="row g-3 mb-4">
+    <div class="col-lg-7"><div class="panel">
+      <div class="panel-head"><h6 class="fw-bold mb-0">Productos</h6><input id="vtaBuscar" class="form-control form-control-sm" style="max-width:220px" placeholder="Buscar producto o código" oninput="renderCatalogoVta()"></div>
+      <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Código</th><th>Producto</th><th>Precio</th><th>Stock</th><th></th></tr></thead><tbody id="tabla-catalogo-vta"><tr><td colspan="5" class="empty">Inicia sesión para ver los productos.</td></tr></tbody></table></div>
+    </div></div>
+    <div class="col-lg-5"><div class="panel">
+      <div class="panel-head"><h6 class="fw-bold mb-0">Carrito</h6><span class="fw-bold" id="vta-total">$0.00</span></div>
+      <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Producto</th><th>Precio</th><th>Cant.</th><th>Subtotal</th><th></th></tr></thead><tbody id="tabla-carrito-vta"><tr><td colspan="5" class="empty">El carrito está vacío.</td></tr></tbody></table></div>
+      <div class="p-3 border-top">
+        <input id="vtaMotivo" class="form-control form-control-sm mb-2" maxlength="120" placeholder="Motivo del consumo (opcional)">
+        <div class="d-flex gap-2 flex-wrap"><button class="btn-primary-custom" onclick="registrarMovimiento('venta')">Cobrar venta</button><button class="btn btn-outline-primary btn-sm" onclick="registrarMovimiento('consumo')">Registrar consumo propio</button></div>
+      </div>
+    </div></div>
+  </div>
+  <h5 class="fw-bold mb-3">Corte de caja del encargado</h5>
+  <div class="row g-3 mb-3">
+    <div class="col-md-3 col-6"><div class="kpi"><div class="kpi-title">Ventas por cortar</div><div class="kpi-value text-success" id="cj-ventas">$0.00</div><span class="soft success" id="cj-ventas-num">0 ventas</span></div></div>
+    <div class="col-md-3 col-6"><div class="kpi"><div class="kpi-title">Consumo desde la web</div><div class="kpi-value" id="cj-con-web">$0.00</div><span class="soft info">Valor a precio de venta</span></div></div>
+    <div class="col-md-3 col-6"><div class="kpi"><div class="kpi-title">Consumo desde la app</div><div class="kpi-value" id="cj-con-app">$0.00</div><span class="soft info">Valor a precio de venta</span></div></div>
+    <div class="col-md-3 col-6"><div class="kpi"><div class="kpi-title">Diferencia (web − app)</div><div class="kpi-value" id="cj-dif">$0.00</div><span class="soft warning">Consumo propio</span></div></div>
+  </div>
+  <div class="panel p-3">
+    <div class="d-flex gap-2 flex-wrap align-items-end">
+      <div><label class="section-sub d-block" for="cj-declarado">Efectivo contado</label><input id="cj-declarado" type="number" min="0" step="0.01" class="form-control form-control-sm" style="width:160px"></div>
+      <button class="btn-primary-custom" onclick="hacerCorteEncargado()">Hacer corte</button>
+    </div>
+    <div id="cj-resultado" class="mt-3 section-sub"></div>
+  </div>
+</section>
 </div>
 </main>
 
@@ -156,7 +193,7 @@
   <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
     <div class="modal-header"><h6 class="modal-title fw-bold">Acceso del Encargado</h6></div>
     <div class="modal-body">
-      <p class="section-sub">Inicia sesión con tu cuenta de Encargado para ver la sección de seguridad.</p>
+      <p class="section-sub">Inicia sesión con tu cuenta de Encargado para continuar.</p>
       <input id="loginCorreo" type="email" class="form-control mb-2" placeholder="Correo" autocomplete="username">
       <input id="loginPass" type="password" class="form-control mb-2" placeholder="Contraseña" autocomplete="current-password" onkeydown="if(event.key==='Enter')iniciarSesionSeguridad()">
       <div id="loginMsg" class="text-danger small"></div>
@@ -176,14 +213,25 @@ const BASE_API="https://backend-tienda-fastapi-agente.onrender.com";
 let productosCache=[], cortesCache=[], historialAgenteCache=[];
 const $=id=>document.getElementById(id);
 function esc(v){const d=document.createElement("div");d.textContent=v??"";return d.innerHTML}
+const TZ="America/Mexico_City";
+const SOLO_FECHA=/^\d{4}-\d{2}-\d{2}$/;
 function fechaDate(v){
   if(!v)return null;
-  // Las fechas del backend pueden venir como YYYY-MM-DD o YYYY-MM-DD HH:mm:ss.
-  const s=String(v).trim().replace(" ","T");
-  const d=new Date(s.length===10?s+"T00:00:00":s);
+  const s=String(v).trim();
+  if(SOLO_FECHA.test(s))return new Date(s+"T00:00:00");
+  // El backend guarda "YYYY-MM-DD HH:mm:ss" en UTC
+  const d=new Date(s.replace(" ","T")+(/[zZ]$|[+-]\d\d:?\d\d$/.test(s)?"":"Z"));
   return Number.isNaN(d.getTime())?null:d;
 }
-function fechaISO(v){const d=fechaDate(v);if(!d)return "";return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function fechaISO(v){
+  const s=String(v||"").trim();if(SOLO_FECHA.test(s))return s;
+  const d=fechaDate(v);return d?new Intl.DateTimeFormat("en-CA",{timeZone:TZ}).format(d):"";
+}
+function fechaLocal(v){
+  if(!v)return "";const s=String(v).trim();if(SOLO_FECHA.test(s))return s;
+  const d=fechaDate(v);if(!d)return s;
+  return new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).format(d).replace(",","");
+}
 function enRango(v,desde,hasta){
   const f=fechaISO(v);if(!f)return !desde&&!hasta;
   return (!desde||f>=desde)&&(!hasta||f<=hasta);
@@ -234,7 +282,7 @@ function aplicarFiltroCortes(){
   if(!datos.length){tb.innerHTML='<tr><td colspan="5" class="empty">No hay cortes en el rango seleccionado.</td></tr>';return}
   tb.innerHTML=datos.map(c=>{
     const monto=Number(c.total_calculado??c.monto_efectivo_declarado)||0;
-    return `<tr><td class="text-muted fw-bold">${esc(c.fecha_corte||"N/A")}</td><td class="fw-bold">${esc(c.usuario_nombre||c.usuario_correo||"Desconocido")}</td><td><span class="soft dark">${esc(c.usuario_rol||"Cajero")}</span></td><td class="text-success fw-bold">$${monto.toFixed(2)}</td><td class="text-muted">${esc(c.observaciones||"Sin observaciones")}</td></tr>`;
+    return `<tr><td class="text-muted fw-bold">${esc(fechaLocal(c.fecha_corte)||"N/A")}</td><td class="fw-bold">${esc(c.usuario_nombre||c.usuario_correo||"Desconocido")}</td><td><span class="soft dark">${esc(c.usuario_rol||"Cajero")}</span></td><td class="text-success fw-bold">$${monto.toFixed(2)}</td><td class="text-muted">${esc(c.observaciones||"Sin observaciones")}</td></tr>`;
   }).join("");
 }
 function actualizarKPIsCortes(cs){
@@ -249,6 +297,10 @@ function renderHallazgos(id,items){
   const clases={alta:"danger",media:"warning",baja:"info"};
   tb.innerHTML=items.map(h=>`<tr><td><span class="soft ${clases[h.severidad]||"dark"}">${esc(h.severidad||"Sin nivel")}</span></td><td class="fw-bold">${esc(h.detalle)}</td><td class="text-muted">${esc(h.recomendacion)}</td></tr>`).join("");
 }
+function mostrarPasos(x){
+  const p=x.pasos||[];
+  $("ag-pasos").textContent=x.modo==="agente"?`Modo agente IA. Consultó: ${p.length?p.join(" → "):"sin consultas"}`:x.modo==="reglas"?"Modo de respaldo: se usaron reglas fijas porque la IA no respondió.":"";
+}
 async function ejecutarAgente(){
   const btn=$("btn-agente");btn.disabled=true;
   $("tabla-agente-inv").innerHTML='<tr><td colspan="3" class="empty">Analizando inventario...</td></tr>';
@@ -257,12 +309,12 @@ async function ejecutarAgente(){
     const r=await fetch(`${BASE_API}/agente/analizar`,{method:"POST"});if(!r.ok)throw Error("Error al ejecutar el agente");
     const d=await r.json();
     // Contrato nuevo: inventario y caja vienen en objetos independientes.
-    const inv=d.inventario?.hallazgos||[],caja=d.caja?.hallazgos||[];
+    const inv=d.inventario?.hallazgos||[],caja=d.caja?.hallazgos||[];mostrarPasos(d);
     const totalInv=d.inventario?.total??inv.length,totalCaja=d.caja?.total??caja.length;
     $("kpi-ag-total").textContent=d.total_general??(totalInv+totalCaja);
     $("kpi-ag-inv").textContent=totalInv;$("kpi-ag-caja").textContent=totalCaja;
     $("kpi-ag-alta").textContent=[...inv,...caja].filter(h=>h.severidad==="alta").length;
-    const fecha=d.ejecutado||new Date().toLocaleString();
+    const fecha=fechaLocal(d.ejecutado)||new Date().toLocaleString();
     $("ag-inv-fecha").textContent=`Ejecución: ${fecha}`;$("ag-caja-fecha").textContent=`Ejecución: ${fecha}`;
     $("ag-inv-total").textContent=`${totalInv} hallazgos`;$("ag-caja-total").textContent=`${totalCaja} hallazgos`;
     renderHallazgos("tabla-agente-inv",inv);renderHallazgos("tabla-agente-caja",caja);
@@ -287,15 +339,15 @@ function aplicarFiltroHistorialAgente(){
   $("ag-hist-count").textContent=`${datos.length} de ${historialAgenteCache.length} ejecuciones`;
   const tb=$("tabla-historial-agente");
   if(!datos.length){tb.innerHTML='<tr><td colspan="5" class="empty">No hay ejecuciones en el rango seleccionado.</td></tr>';return}
-  tb.innerHTML=datos.map(x=>`<tr><td class="fw-bold">${esc(x.ejecutado||"Sin fecha")}</td><td>${Number(x.total_general)||0}</td><td>${Number(x.inventario?.total)||0}</td><td>${Number(x.caja?.total)||0}</td><td><button class="btn btn-sm btn-outline-primary" onclick="verEjecucion('${esc(x._id)}')">Ver resultados</button></td></tr>`).join("");
+  tb.innerHTML=datos.map(x=>`<tr><td class="fw-bold">${esc(fechaLocal(x.ejecutado)||"Sin fecha")}</td><td>${Number(x.total_general)||0}</td><td>${Number(x.inventario?.total)||0}</td><td>${Number(x.caja?.total)||0}</td><td><button class="btn btn-sm btn-outline-primary" onclick="verEjecucion('${esc(x._id)}')">Ver resultados</button></td></tr>`).join("");
 }
 function verEjecucion(id){
   const x=historialAgenteCache.find(e=>e._id===id);if(!x)return;
-  const inv=x.inventario?.hallazgos||[],caja=x.caja?.hallazgos||[];
+  const inv=x.inventario?.hallazgos||[],caja=x.caja?.hallazgos||[];mostrarPasos(x);
   $("kpi-ag-total").textContent=x.total_general??inv.length+caja.length;
   $("kpi-ag-inv").textContent=x.inventario?.total??inv.length;$("kpi-ag-caja").textContent=x.caja?.total??caja.length;
   $("kpi-ag-alta").textContent=[...inv,...caja].filter(h=>h.severidad==="alta").length;
-  $("ag-inv-fecha").textContent=`Ejecución: ${x.ejecutado}`;$("ag-caja-fecha").textContent=`Ejecución: ${x.ejecutado}`;
+  $("ag-inv-fecha").textContent=`Ejecución: ${fechaLocal(x.ejecutado)}`;$("ag-caja-fecha").textContent=`Ejecución: ${fechaLocal(x.ejecutado)}`;
   $("ag-inv-total").textContent=`${inv.length} hallazgos`;$("ag-caja-total").textContent=`${caja.length} hallazgos`;
   renderHallazgos("tabla-agente-inv",inv);renderHallazgos("tabla-agente-caja",caja);
 }
@@ -312,6 +364,11 @@ function filtrarTablaActiva(){
 document.querySelectorAll('[data-bs-toggle="tab"]').forEach(b=>b.addEventListener("shown.bs.tab",()=>{$("globalSearch").value="";filtrarTablaActiva();if(b.dataset.bsTarget==="#agente-pane")cargarHistorialAgente()}));
 window.addEventListener("DOMContentLoaded",cargarProductos);
 
+// =====================================================================
+// SEGURIDAD (login con Firebase + alertas + bloqueo de usuarios)
+// =====================================================================
+// IMPORTANTE: reemplaza los valores "PEGA_AQUI" por los de tu proyecto:
+// Firebase Console > Configuración del proyecto > General > Tus apps > Web.
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyDMCkZhQbln8ETczYnlJFfLLm7Xitik9yQ",
   authDomain: "puntoventagcp-79db1.firebaseapp.com",
@@ -368,7 +425,7 @@ async function iniciarSesionSeguridad(){
     jwtSeg = d.token_jwt; sessionStorage.setItem("jwt_seg", jwtSeg);
     $("loginPass").value = "";
     modalLogin().hide();
-    cargarSeguridad();
+    alAutenticar();
   }catch(e){
     console.error("Error de acceso:", e);
     if(CODIGOS_CREDENCIALES.includes(e.code)) reportarIntentoFallido(correo, e.code);
@@ -380,7 +437,7 @@ async function iniciarSesionSeguridad(){
 function cerrarSesionSeguridad(){
   jwtSeg = null; sessionStorage.removeItem("jwt_seg");
   firebase.auth().signOut().catch(() => {});
-  alertasCache = []; usuariosSegCache = [];
+  alertasCache = []; usuariosSegCache = []; carrito = [];
   $("tabla-alertas").innerHTML = '<tr><td colspan="6" class="empty">Inicia sesión para ver las alertas.</td></tr>';
   $("tabla-usuarios-seg").innerHTML = '<tr><td colspan="5" class="empty">Inicia sesión para ver los usuarios.</td></tr>';
 }
@@ -391,11 +448,12 @@ async function apiSeg(ruta, opciones = {}){
   });
   if(r.status === 401){ cerrarSesionSeguridad(); modalLogin().show(); throw Error("Sesión expirada, inicia sesión de nuevo.") }
   const d = await r.json().catch(() => ({}));
-  if(!r.ok) throw Error(d.detail || "Error en la petición");
+  const det = Array.isArray(d.detail) ? d.detail.map(x => x.msg).join("; ") : d.detail;
+  if(!r.ok) throw Error(det || "Error en la petición");
   return d;
 }
 
-function abrirSeguridad(){ if(!jwtSeg) modalLogin().show(); else cargarSeguridad() }
+function abrirSeguridad(){ seccionAuth = "seguridad"; if(!jwtSeg) modalLogin().show(); else cargarSeguridad() }
 
 async function cargarSeguridad(){
   if(!jwtSeg){ modalLogin().show(); return }
@@ -427,7 +485,7 @@ function renderSeguridad(){
     if(a.estado === "pendiente")
       acc += `<button class="btn btn-sm btn-outline-secondary" data-seg="resolver" data-id="${escA(a._id)}">Marcar revisada</button>`;
     return `<tr>
-      <td class="text-muted fw-bold">${esc(a.fecha)}</td>
+      <td class="text-muted fw-bold">${esc(fechaLocal(a.fecha))}</td>
       <td><span class="soft ${colores[a.nivel_riesgo] || "dark"}">${esc(a.nivel_riesgo)}</span></td>
       <td><b>${esc(ev.tipo)}</b><br><small class="text-muted">${esc(ev.correo)} · ${esc(ev.ip)}</small></td>
       <td><div class="fw-bold">${esc(a.motivo)}</div><div class="text-muted">${esc(a.recomendacion)}</div></td>
@@ -455,6 +513,83 @@ async function accionSeguridad(tipo, valor){
     : `/seguridad/usuarios/${encodeURIComponent(valor)}/${tipo}`;
   try{ await apiSeg(ruta, {method: "POST"}); await cargarSeguridad() }
   catch(e){ alert(e.message) }
+}
+
+// ===== VENTA Y CONSUMO DEL ENCARGADO =====
+let seccionAuth = "seguridad", carrito = [], catalogoVta = [];
+const money = n => `$${(Number(n) || 0).toFixed(2)}`;
+function alAutenticar(){ if(seccionAuth === "ventas") cargarVentas(); else cargarSeguridad() }
+function abrirVentas(){ seccionAuth = "ventas"; if(!jwtSeg) modalLogin().show(); else cargarVentas() }
+function mostrarMsgVta(texto, ok){
+  const el = $("vtaMsg"); el.className = `alert ${ok ? "alert-success" : "alert-danger"}`; el.textContent = texto;
+  clearTimeout(window._vtaT); window._vtaT = setTimeout(() => el.className = "alert d-none", 8000);
+}
+async function cargarVentas(){
+  if(!jwtSeg){ modalLogin().show(); return }
+  try{
+    const r = await fetch(`${BASE_API}/productos`);
+    if(!r.ok) throw Error("No se pudieron consultar los productos");
+    catalogoVta = await r.json();
+    renderCatalogoVta(); renderCarrito();
+    await cargarResumenCorte();
+  }catch(e){ mostrarMsgVta(e.message, false) }
+}
+function renderCatalogoVta(){
+  const q = ($("vtaBuscar").value || "").toLocaleLowerCase().trim();
+  const lista = catalogoVta.filter(p => !q || `${p._id} ${p.nombre} ${p.marca_nombre || ""}`.toLocaleLowerCase().includes(q)).slice(0, 40);
+  $("tabla-catalogo-vta").innerHTML = lista.length ? lista.map(p => {
+    const st = Number(p.inventario) || 0;
+    return `<tr><td><code>${esc(p._id)}</code></td><td class="fw-bold">${esc(p.nombre)}</td><td>${money(p.precio_venta)}</td><td><span class="soft ${st < 5 ? "danger" : "success"}">${st}</span></td><td><button class="btn btn-sm btn-outline-primary" ${st < 1 ? "disabled" : ""} data-vta="agregar" data-id="${escA(p._id)}">Agregar</button></td></tr>`;
+  }).join("") : '<tr><td colspan="5" class="empty">Sin resultados.</td></tr>';
+}
+function renderCarrito(){
+  $("tabla-carrito-vta").innerHTML = carrito.length ? carrito.map(c => `<tr><td class="fw-bold">${esc(c.nombre)}</td><td>${money(c.precio)}</td><td><input type="number" min="1" max="${c.stock}" value="${c.cantidad}" class="form-control form-control-sm" style="width:75px" data-vta-qty data-id="${escA(c.id)}"></td><td class="fw-bold">${money(c.precio * c.cantidad)}</td><td><button class="btn btn-sm btn-outline-danger" data-vta="quitar" data-id="${escA(c.id)}">Quitar</button></td></tr>`).join("")
+    : '<tr><td colspan="5" class="empty">El carrito está vacío.</td></tr>';
+  $("vta-total").textContent = money(carrito.reduce((s, c) => s + c.precio * c.cantidad, 0));
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-vta]"); if(!b) return;
+  const id = b.dataset.id;
+  if(b.dataset.vta === "agregar"){
+    const p = catalogoVta.find(x => String(x._id) === id); if(!p) return;
+    const stock = Number(p.inventario) || 0, ex = carrito.find(c => c.id === id);
+    if(ex){ if(ex.cantidad < stock) ex.cantidad++ } else carrito.push({id, nombre: p.nombre, precio: Number(p.precio_venta) || 0, stock, cantidad: 1});
+  }else carrito = carrito.filter(c => c.id !== id);
+  renderCarrito();
+});
+document.addEventListener("change", e => {
+  const i = e.target.closest("[data-vta-qty]"); if(!i) return;
+  const c = carrito.find(x => x.id === i.dataset.id); if(!c) return;
+  c.cantidad = Math.min(c.stock, Math.max(1, parseInt(i.value) || 1)); renderCarrito();
+});
+async function registrarMovimiento(tipo){
+  if(!carrito.length){ mostrarMsgVta("Agrega productos al carrito.", false); return }
+  const total = carrito.reduce((s, c) => s + c.precio * c.cantidad, 0);
+  if(!confirm(`¿${tipo === "venta" ? "Cobrar esta venta" : "Registrar este consumo propio"} por ${money(total)}?`)) return;
+  const items = carrito.map(c => ({producto_id: c.id, cantidad: c.cantidad}));
+  const cuerpo = tipo === "venta" ? {items} : {items, motivo: ($("vtaMotivo").value || "").trim() || "Consumo del encargado"};
+  try{
+    const d = await apiSeg(tipo === "venta" ? "/encargado/venta" : "/encargado/consumo-propio",
+      {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(cuerpo)});
+    carrito = []; mostrarMsgVta(d.message, true); await cargarVentas();
+  }catch(e){ mostrarMsgVta(e.message, false) }
+}
+async function cargarResumenCorte(){
+  const d = await apiSeg("/encargado/resumen");
+  $("cj-ventas").textContent = money(d.ventas.total); $("cj-ventas-num").textContent = `${d.ventas.num} ventas`;
+  $("cj-con-web").textContent = money(d.consumo_web.valor); $("cj-con-app").textContent = money(d.consumo_app.valor);
+  $("cj-dif").textContent = money(d.diferencia_consumo);
+}
+async function hacerCorteEncargado(){
+  const v = parseFloat($("cj-declarado").value);
+  if(Number.isNaN(v) || v < 0){ mostrarMsgVta("Escribe el efectivo contado (0 o más).", false); return }
+  if(!confirm(`¿Hacer el corte con ${money(v)} de efectivo contado?`)) return;
+  try{
+    const d = await apiSeg("/encargado/corte", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({monto_efectivo_declarado: v})});
+    $("cj-declarado").value = "";
+    $("cj-resultado").textContent = `Esperado: ${money(d.efectivo_esperado)} · Contado: ${money(d.efectivo_declarado)} · Diferencia de efectivo: ${money(d.diferencia_efectivo)} · Consumo web ${money(d.consumo_web.valor)} vs app ${money(d.consumo_app.valor)} (diferencia ${money(d.diferencia_consumo)})`;
+    mostrarMsgVta(d.message, true); await cargarResumenCorte();
+  }catch(e){ mostrarMsgVta(e.message, false) }
 }
 </script>
 </body>
